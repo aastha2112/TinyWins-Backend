@@ -32,7 +32,8 @@ export class AuthService {
             }
         })
 
-        return this.signToken(user.id, user.email)
+        const tokenData = await this.signToken(user.id, user.email, user.name)
+        return {access_token: tokenData.access_token, user: tokenData.user}
 
     }
 
@@ -51,16 +52,17 @@ export class AuthService {
 
         }
 
-        return this.signToken(user.id, user.email)
+        const tokenData = await this.signToken(user.id, user.email, user.name)
+        return {access_token: tokenData.access_token, user: tokenData.user}
 
     }
 
-    public async signToken(userId: string, email: string): Promise<{access_token: string}>{
+    public async signToken(userId: string, email: string, name: string): Promise<{access_token: string, user: {id: string, email: string, name: string}}>{
     const payload = {
     sub: userId, 
-    email
+    email, name
     }
     const token = await this.jwtService.signAsync(payload)
-    return {access_token : token}
+    return {access_token : token, user: {id: userId, email: email, name: name}}
     }
 }
