@@ -15,22 +15,40 @@ model User {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   wins      Win[]
+  habits    Habit[]
 
   @@map("users")
 }
 
 model Win {
-  id           String   @id @default(uuid())
-  title        String
-  category     String   @default("General")
-  isCelebrated Boolean  @default(false)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
-  
-  userId       String
-  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id        String   @id @default(uuid())
+  date      DateTime @db.Date
+  createdAt DateTime @default(now())
+
+  habitId   String
+  habit     Habit    @relation(fields: [habitId], references: [id], onDelete: Cascade)
+
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([habitId, date])
+  @@index([userId])
+  @@map("wins")
+}
+
+model Habit {
+  id        String   @id @default(uuid())
+  title     String
+  icon      String?
+  color     String?
+  frequency Int[]
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  wins      Win[]
 
   @@index([userId])
-  @@index([createdAt])
-  @@map("wins")
+  @@map("habits")
 }
