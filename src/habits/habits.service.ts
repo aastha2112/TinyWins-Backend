@@ -18,19 +18,19 @@ export class HabitsService {
     })
   }
 
-  findAll() {
-    return `This action returns all habits`;
+  findAll(userId: string) {
+    return this.prisma.habit.findMany({where: {userId, isActive: true}})
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} habit`;
+  findOne(id: string, userId: string) {
+    return this.prisma.habit.findUnique({where: {id, userId}})
   }
 
-  update(id: number, updateHabitDto: UpdateHabitDto) {
-    return `This action updates a #${id} habit`;
+  update(id: string, dto: UpdateHabitDto, userId: string) {
+    return this.prisma.habit.updateMany({where: {id, userId}, data: dto})
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} habit`;
+  remove(id: string, userId: string) {
+    return this.prisma.habit.updateMany({where: {id, userId}, data: {isActive: false}})
   }
 }
