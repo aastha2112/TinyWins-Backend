@@ -1,11 +1,21 @@
+import { Habit } from './entities/habit.entity';
 import { Injectable } from '@nestjs/common';
 import { CreateHabitDto } from './dto/create-habit.dto';
 import { UpdateHabitDto } from './dto/update-habit.dto';
+import { PrismaService } from 'src/prisma/prisma.service';
 
 @Injectable()
 export class HabitsService {
-  create(createHabitDto: CreateHabitDto) {
-    return 'This action adds a new habit';
+
+  constructor (
+    private prisma: PrismaService
+  ){}
+
+
+  create(dto: CreateHabitDto, userId: string) {
+    return this.prisma.habit.create({
+      data: {...dto, userId}
+    })
   }
 
   findAll() {
