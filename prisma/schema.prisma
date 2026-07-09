@@ -39,6 +39,7 @@ model Win {
 model Habit {
   id        String   @id @default(uuid())
   title     String
+  subtitle  String?
   icon      String?
   color     String?
   frequency Int[]

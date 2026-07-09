@@ -7,6 +7,10 @@ export class CreateHabitDto {
 
     @IsOptional()
     @IsString()
+    subtitle?: string
+
+    @IsOptional()
+    @IsString()
     icon?: string
 
     @IsOptional()
@@ -14,6 +18,7 @@ export class CreateHabitDto {
     color?: string
 
     @IsArray()
+    @IsOptional()
     @IsInt({each: true})
     frequency?: number[]
 }
