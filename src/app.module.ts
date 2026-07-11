@@ -5,13 +5,14 @@ import { AuthModule } from './auth/auth.module';
 import { ConfigModule } from '@nestjs/config';
 import { PrismaModule } from './prisma/prisma.module';
 import { HabitsModule } from './habits/habits.module';
+import { WinsModule } from './wins/wins.module';
 
 @Module({
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
     }),
-    AuthModule, PrismaModule, HabitsModule],
+    AuthModule, PrismaModule, HabitsModule, WinsModule],
   controllers: [AppController],
   providers: [AppService],
 })
