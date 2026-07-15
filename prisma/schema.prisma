@@ -16,6 +16,7 @@ model User {
   updatedAt DateTime @updatedAt
   wins      Win[]
   habits    Habit[]
+  points Int @default(0)
 
   @@map("users")
 }
@@ -49,6 +50,10 @@ model Habit {
   userId    String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   wins      Win[]
+  currentStreak Int @default(0)
+  longestStreak Int @default(0)
+  lastCompletedDate DateTime? @db.Date
+  totalWins Int @default(0)
 
   @@index([userId])
   @@map("habits")

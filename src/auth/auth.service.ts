@@ -1,4 +1,4 @@
-import { ConflictException, Injectable, UnauthorizedException } from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { PrismaService } from 'src/prisma/prisma.service';
 import * as bcrypt from 'bcrypt'
@@ -56,6 +56,17 @@ export class AuthService {
         return {access_token: tokenData.access_token, user: tokenData.user}
 
     }
+
+    async getMe(userId: string) {
+        const user = await this.prisma.user.findUnique({
+          where: { id: userId },
+          select: { id: true, name: true, email: true, points: true },
+        })
+        if (!user) {
+          throw new NotFoundException('User not found')
+        }
+        return user
+      }
 
     public async signToken(userId: string, email: string, name: string): Promise<{access_token: string, user: {id: string, email: string, name: string}}>{
     const payload = {
