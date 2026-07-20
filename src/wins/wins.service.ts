@@ -45,8 +45,12 @@ export class WinsService {
     }
 
     const rawDate = dateStr ? new Date(dateStr) : new Date()
-    const normalizedDate = new Date(rawDate.toISOString().split('T')[0])
-
+    const normalizedDate = new Date(
+      rawDate.getFullYear(),
+      rawDate.getMonth(),
+      rawDate.getDate(),
+      0, 0, 0, 0
+    )
     const existing = await this.prisma.win.findUnique({
       where: { habitId_date: { habitId, date: normalizedDate } },
     })
