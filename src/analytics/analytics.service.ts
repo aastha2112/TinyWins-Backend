@@ -20,8 +20,8 @@ export class AnalyticsService {
     });
 
     const now = new Date();
-    const todayStr = now.toISOString().split('T')[0];
     const todayDayOfWeek = now.getDay();
+    const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 
     //  SCOPE 1: TODAY 
     const activeToday = habits.filter((h) => h.frequency.includes(todayDayOfWeek));

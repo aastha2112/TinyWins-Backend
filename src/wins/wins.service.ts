@@ -25,7 +25,12 @@ export class WinsService {
       cursor.setDate(cursor.getDate() - 1)
       const dayOfWeek = cursor.getDay()
       if (frequency.includes(dayOfWeek)) {
-        return new Date(cursor.toISOString().split('T')[0])
+        return new Date(Date.UTC(
+          cursor.getFullYear(),
+          cursor.getMonth(),
+          cursor.getDate(),
+          0, 0, 0, 0,
+        ))
       }
     }
     return null
@@ -51,14 +56,20 @@ export class WinsService {
       rawDate.getDate(),
       0, 0, 0, 0
     )
+    const prismaDate = new Date(Date.UTC(
+      normalizedDate.getFullYear(),
+      normalizedDate.getMonth(),
+      normalizedDate.getDate(),
+      0, 0, 0, 0,
+    ))
     const existing = await this.prisma.win.findUnique({
-      where: { habitId_date: { habitId, date: normalizedDate } },
+      where: { habitId_date: { habitId, date: prismaDate } },
     })
 
     if (existing) {
-      return this.undoWin(existing.id, habit, normalizedDate, userId)
+      return this.undoWin(existing.id, habit, normalizedDate, prismaDate, userId)
     }
-    return this.markWin(habitId, habit, normalizedDate, userId)
+    return this.markWin(habitId, habit, normalizedDate, prismaDate, userId)
   }
 
   private async markWin(
@@ -70,6 +81,7 @@ export class WinsService {
       lastCompletedDate: Date | null
     },
     normalizedDate: Date,
+    prismaDate: Date,
     userId: string,
   ) {
     const previousScheduledDate = this.findPreviousScheduledDate(normalizedDate, habit.frequency)
@@ -81,14 +93,14 @@ export class WinsService {
 
     const [win] = await this.prisma.$transaction([
       this.prisma.win.create({
-        data: { habitId, userId, date: normalizedDate },
+        data: { habitId, userId, date: prismaDate },
       }),
       this.prisma.habit.update({
         where: { id: habitId },
         data: {
           currentStreak: newCurrentStreak,
           longestStreak: newLongestStreak,
-          lastCompletedDate: normalizedDate,
+          lastCompletedDate: prismaDate,
           totalWins: { increment: 1 },
         },
       }),
@@ -116,11 +128,12 @@ export class WinsService {
       totalWins: number
     },
     normalizedDate: Date,
+    prismaDate: Date,
     userId: string,
   ) {
     // Find most recent win before this one to correctly restore lastCompletedDate
     const previousWin = await this.prisma.win.findFirst({
-      where: { habitId: habit.id, date: { lt: normalizedDate } },
+      where: { habitId: habit.id, date: { lt: prismaDate } },
       orderBy: { date: 'desc' },
     })
 
