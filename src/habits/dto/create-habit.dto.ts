@@ -3,7 +3,7 @@ import { IsArray, IsInt, IsNotEmpty, IsOptional, IsString } from "class-validato
 export class CreateHabitDto {
     @IsString()
     @IsNotEmpty()
-    title: string
+    title!: string
 
     @IsOptional()
     @IsString()
