@@ -1,9 +1,10 @@
-import { ConflictException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException, UnauthorizedException, BadRequestException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { PrismaService } from 'src/prisma/prisma.service';
 import * as bcrypt from 'bcrypt'
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
+import { ChangePasswordDto } from './dto/change-password.dto';
 
 
 @Injectable()
@@ -67,6 +68,28 @@ export class AuthService {
         }
         return user
       }
+
+    async changePassword(userId: string, dto: ChangePasswordDto) {
+      const user = await this.prisma.user.findUnique({
+        where: { id: userId },
+      })
+      if (!user) {
+        throw new NotFoundException('User not found')
+      }
+
+      const isMatch = await bcrypt.compare(dto.currentPassword, user.password)
+      if (!isMatch) {
+        throw new BadRequestException('Current password is incorrect')
+      }
+
+      const hashed = await bcrypt.hash(dto.newPassword, 10)
+      await this.prisma.user.update({
+        where: { id: userId },
+        data: { password: hashed },
+      })
+
+      return { message: 'Password updated successfully' }
+    }
 
     public async signToken(userId: string, email: string, name: string): Promise<{access_token: string, user: {id: string, email: string, name: string}}>{
     const payload = {

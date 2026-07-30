@@ -2,6 +2,7 @@ import { Body, Controller, Get, HttpCode, HttpStatus, Post, Req, UseGuards } fro
 import { AuthService } from './auth.service';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
+import { ChangePasswordDto } from './dto/change-password.dto';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
 
 @Controller('auth')
@@ -23,5 +24,11 @@ export class AuthController {
 @Get('me')
 getMe(@Req() req) {
   return this.authService.getMe(req.user.sub)
+}
+
+@UseGuards(JwtAuthGuard)
+@Post('change-password')
+changePassword(@Req() req, @Body() dto: ChangePasswordDto) {
+  return this.authService.changePassword(req.user.sub, dto)
 }
 }
