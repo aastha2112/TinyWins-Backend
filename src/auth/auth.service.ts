@@ -82,6 +82,11 @@ export class AuthService {
         throw new BadRequestException('Current password is incorrect')
       }
 
+      const isSame = await bcrypt.compare(dto.newPassword, user.password)
+      if (isSame) {
+        throw new BadRequestException('New password must be different from your current password')
+      }
+
       const hashed = await bcrypt.hash(dto.newPassword, 10)
       await this.prisma.user.update({
         where: { id: userId },
