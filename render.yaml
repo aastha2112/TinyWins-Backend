@@ -10,8 +10,7 @@ services:
     runtime: node
     plan: free
     buildCommand: pnpm install && pnpm prisma generate && pnpm build
-    startCommand: pnpm start:prod
-    preDeployCommand: pnpm prisma migrate deploy
+    startCommand: pnpm prisma migrate deploy && pnpm start:prod
     healthCheckPath: /
     envVars:
       - key: NODE_VERSION
