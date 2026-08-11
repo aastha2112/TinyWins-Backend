@@ -6,31 +6,30 @@ import { PrismaService } from 'src/prisma/prisma.service';
 
 @Injectable()
 export class HabitsService {
-
-  constructor (
-    private prisma: PrismaService
-  ){}
-
+  constructor(private prisma: PrismaService) {}
 
   create(dto: CreateHabitDto, userId: string) {
     return this.prisma.habit.create({
-      data: {...dto, userId}
-    })
+      data: { ...dto, userId },
+    });
   }
 
   findAll(userId: string) {
-    return this.prisma.habit.findMany({where: {userId, isActive: true}})
+    return this.prisma.habit.findMany({ where: { userId, isActive: true } });
   }
 
   findOne(id: string, userId: string) {
-    return this.prisma.habit.findUnique({where: {id, userId}})
+    return this.prisma.habit.findUnique({ where: { id, userId } });
   }
 
   update(id: string, dto: UpdateHabitDto, userId: string) {
-    return this.prisma.habit.updateMany({where: {id, userId}, data: dto})
+    return this.prisma.habit.updateMany({ where: { id, userId }, data: dto });
   }
 
   remove(id: string, userId: string) {
-    return this.prisma.habit.updateMany({where: {id, userId}, data: {isActive: false}})
+    return this.prisma.habit.updateMany({
+      where: { id, userId },
+      data: { isActive: false },
+    });
   }
 }

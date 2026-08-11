@@ -17,8 +17,24 @@ model User {
   wins      Win[]
   habits    Habit[]
   points Int @default(0)
+  onboardingAnswers OnboardingAnswer[]
 
   @@map("users")
+}
+
+model OnboardingAnswer {
+  id        String   @id @default(uuid())
+  questionKey String
+  answer    Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, questionKey])
+  @@index([userId])
+  @@map("onboarding_answers")
 }
 
 model Win {

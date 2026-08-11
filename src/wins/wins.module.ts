@@ -1,13 +1,11 @@
-import { Module } from "@nestjs/common";
-import { WinsService } from "./wins.service";
-import { PrismaModule } from "src/prisma/prisma.module";
-import { WinsController } from "./wins.controller";
-
+import { Module } from '@nestjs/common';
+import { WinsService } from './wins.service';
+import { PrismaModule } from 'src/prisma/prisma.module';
+import { WinsController } from './wins.controller';
 
 @Module({
-    imports: [PrismaModule],
+  imports: [PrismaModule],
   controllers: [WinsController],
-    providers: [WinsService]
+  providers: [WinsService],
 })
-
 export class WinsModule {}

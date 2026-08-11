@@ -1,4 +1,14 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, Req, UseGuards } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  Req,
+  UseGuards,
+} from '@nestjs/common';
 import { HabitsService } from './habits.service';
 import { CreateHabitDto } from './dto/create-habit.dto';
 import { UpdateHabitDto } from './dto/update-habit.dto';
@@ -25,12 +35,16 @@ export class HabitsController {
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body() updateHabitDto: UpdateHabitDto,  @Req() req) {
+  update(
+    @Param('id') id: string,
+    @Body() updateHabitDto: UpdateHabitDto,
+    @Req() req,
+  ) {
     return this.habitsService.update(id, updateHabitDto, req.user.sub);
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string , @Req() req) {
+  remove(@Param('id') id: string, @Req() req) {
     return this.habitsService.remove(id, req.user.sub);
   }
 }

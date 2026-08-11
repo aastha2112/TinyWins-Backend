@@ -7,13 +7,20 @@ import { PrismaModule } from './prisma/prisma.module';
 import { HabitsModule } from './habits/habits.module';
 import { WinsModule } from './wins/wins.module';
 import { AnalyticsModule } from './analytics/analytics.module';
+import { OnboardingModule } from './onboarding/onboarding.module';
 
 @Module({
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
     }),
-    AuthModule, PrismaModule, HabitsModule, WinsModule, AnalyticsModule],
+    AuthModule,
+    PrismaModule,
+    HabitsModule,
+    WinsModule,
+    AnalyticsModule,
+    OnboardingModule,
+  ],
   controllers: [AppController],
   providers: [AppService],
 })
