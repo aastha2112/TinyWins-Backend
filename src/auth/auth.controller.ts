@@ -4,6 +4,7 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  Patch,
   Post,
   Req,
   UseGuards,
@@ -12,6 +13,7 @@ import { AuthService } from './auth.service';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
 import { ChangePasswordDto } from './dto/change-password.dto';
+import { UpdateAvatarDto } from './dto/update-avatar.dto';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
 
 @Controller('auth')
@@ -33,6 +35,12 @@ export class AuthController {
   @Get('me')
   getMe(@Req() req) {
     return this.authService.getMe(req.user.sub);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Patch('me')
+  updateAvatar(@Req() req, @Body() dto: UpdateAvatarDto) {
+    return this.authService.updateAvatar(req.user.sub, dto);
   }
 
   @UseGuards(JwtAuthGuard)

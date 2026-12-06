@@ -11,6 +11,7 @@ import * as bcrypt from 'bcrypt';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
 import { ChangePasswordDto } from './dto/change-password.dto';
+import { UpdateAvatarDto } from './dto/update-avatar.dto';
 
 @Injectable()
 export class AuthService {
@@ -38,7 +39,12 @@ export class AuthService {
       },
     });
 
-    const tokenData = await this.signToken(user.id, user.email, user.name);
+    const tokenData = await this.signToken(
+      user.id,
+      user.email,
+      user.name,
+      user.avatar,
+    );
     return { access_token: tokenData.access_token, user: tokenData.user };
   }
 
@@ -56,19 +62,39 @@ export class AuthService {
       throw new UnauthorizedException('Invalid Email or password.');
     }
 
-    const tokenData = await this.signToken(user.id, user.email, user.name);
+    const tokenData = await this.signToken(
+      user.id,
+      user.email,
+      user.name,
+      user.avatar,
+    );
     return { access_token: tokenData.access_token, user: tokenData.user };
   }
 
   async getMe(userId: string) {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
-      select: { id: true, name: true, email: true, points: true },
+      select: { id: true, name: true, email: true, points: true, avatar: true },
     });
     if (!user) {
       throw new NotFoundException('User not found');
     }
     return user;
+  }
+
+  async updateAvatar(userId: string, dto: UpdateAvatarDto) {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+    });
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    return this.prisma.user.update({
+      where: { id: userId },
+      data: { avatar: dto.avatar },
+      select: { id: true, name: true, email: true, points: true, avatar: true },
+    });
   }
 
   async changePassword(userId: string, dto: ChangePasswordDto) {
@@ -104,9 +130,15 @@ export class AuthService {
     userId: string,
     email: string,
     name: string,
+    avatar: string | null = null,
   ): Promise<{
     access_token: string;
-    user: { id: string; email: string; name: string };
+    user: {
+      id: string;
+      email: string;
+      name: string;
+      avatar: string | null;
+    };
   }> {
     const payload = {
       sub: userId,
@@ -116,7 +148,7 @@ export class AuthService {
     const token = await this.jwtService.signAsync(payload);
     return {
       access_token: token,
-      user: { id: userId, email: email, name: name },
+      user: { id: userId, email, name, avatar },
     };
   }
 }
